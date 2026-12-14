@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maison Solaire | Printed Menu (faker.food)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared/tooltip.css" />
+  <style>
+    :root {
+      --table-bg: #261e19;
+      --paper: #f9f4e8;
+      --paper-edge: #efe6d4;
+      --ink: #231b15;
+      --ink-soft: #5c4d40;
+      --ink-faint: #8a7866;
+      --rule: #cdbda3;
+      --accent: #7c2d12;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'EB Garamond', Georgia, serif;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(124, 45, 18, 0.18), transparent 65%),
+        radial-gradient(circle at 20% 80%, rgba(255, 240, 215, 0.04), transparent 50%),
+        var(--table-bg);
+      color: var(--ink);
+      padding: 36px 16px 108px;
+      line-height: 1.5;
+    }
+
+    /* Printed Paper Sheet */
+    .menu-sheet {
+      max-width: 860px;
+      margin: 0 auto;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 18%, transparent 82%, rgba(160, 130, 90, 0.08)),
+        var(--paper);
+      padding: 18px;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.55),
+        0 4px 16px rgba(0, 0, 0, 0.3),
+        inset 0 0 60px rgba(180, 152, 110, 0.14);
+      border-radius: 2px;
+    }
+
+    .menu-frame {
+      border: 1.5px solid var(--rule);
+      padding: 6px;
+    }
+
+    .menu-inner {
+      border: 1px solid rgba(205, 189, 163, 0.7);
+      padding: clamp(28px, 5vw, 56px) clamp(22px, 5vw, 58px);
+    }
+
+    /* Masthead */
+    .masthead {
+      text-align: center;
+      padding-bottom: 26px;
+      margin-bottom: 30px;
+      border-bottom: 1px solid var(--rule);
+      position: relative;
+    }
+
+    .crest {
+      font-size: 1.25rem;
+      color: var(--accent);
+      letter-spacing: 0.3em;
+      margin-bottom: 10px;
+    }
+
+    .masthead h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.4rem, 6vw, 3.8rem);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1.05;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .masthead__sub {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.2rem;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+    }
+
+    .masthead__meta {
+      font-size: 0.85rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+
+    /* Chef's Feature Box */
+    .special-box {
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      background: rgba(124, 45, 18, 0.03);
+      padding: 22px 24px;
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .special-box__label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .special-box__title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.6rem, 3.2vw, 2.15rem);
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .special-box__desc {
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--ink-soft);
+      max-width: 56ch;
+      margin: 0 auto 10px;
+    }
+
+    .special-box__notes {
+      font-size: 0.9rem;
+      color: var(--ink-faint);
+      letter-spacing: 0.03em;
+    }
+
+    .special-box__price {
+      margin-top: 10px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Courses Two-Column Print Layout */
+    .courses-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px 48px;
+      margin-bottom: 36px;
+    }
+
+    .course--full {
+      grid-column: 1 / -1;
+    }
+
+    .course__head {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .course__head h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .course__rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--rule);
+      font-size: 0.8rem;
+    }
+
+    .course__rule::before,
+    .course__rule::after {
+      content: '';
+      height: 1px;
+      width: 44px;
+      background: var(--rule);
+    }
+
+    .course-items {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .course-items--two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 48px;
+    }
+
+    /* Individual Printed Menu Item */
+    .menu-item__top {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .menu-item__name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.28rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .menu-item__leaders {
+      flex: 1;
+      border-bottom: 1px dotted var(--rule);
+      min-width: 18px;
+      transform: translateY(-4px);
+    }
+
+    .menu-item__price {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.18rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .menu-item__desc {
+      font-style: italic;
+      font-size: 0.98rem;
+      color: var(--ink-soft);
+      line-height: 1.45;
+      margin-bottom: 4px;
+    }
+
+    .menu-item__accents {
+      font-size: 0.84rem;
+      color: var(--ink-faint);
+      letter-spacing: 0.02em;
+    }
+
+    /* Colophon / Pantry Footer */
+    .menu-footer {
+      border-top: 1px solid var(--rule);
+      padding-top: 22px;
+      text-align: center;
+    }
+
+    .pantry-line {
+      font-style: italic;
+      font-size: 0.96rem;
+      color: var(--ink-soft);
+      margin-bottom: 12px;
+    }
+
+    .pantry-line strong {
+      font-style: normal;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      margin-right: 6px;
+    }
+
+    .colophon {
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 16px 10px 96px;
+      }
+      .menu-sheet {
+        padding: 10px;
+      }
+      .courses-grid,
+      .course-items--two {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <article class="menu-sheet" aria-label="Maison Solaire Printed Menu">
+    <div class="menu-frame">
+      <div class="menu-inner">
+        <header class="masthead">
+          <div class="crest" aria-hidden="true">✦ ❦ ✦</div>
+          <h1>Maison Solaire</h1>
+          <p class="masthead__sub">
+            Menu du Soir · Chef de Cuisine
+            <span id="chef-name" data-faker="faker.person.fullName()">Loading…</span>
+          </p>
+          <div class="masthead__meta">
+            <span id="menu-city" data-faker="faker.location.city()">...</span> ·
+            <span id="menu-date">Evening Service</span> ·
+            <span>faker.food</span>
+          </div>
+        </header>
+
+        <section class="special-box" id="chef-special" aria-label="Chef's Tasting Feature"></section>
+
+        <section class="courses-grid" id="courses-grid" aria-label="Menu Courses"></section>
+
+        <footer class="menu-footer">
+          <p class="pantry-line" id="pantry-line"></p>
+          <div class="colophon">
+            Hover any dish or ingredient to inspect its <code>faker.food</code> source method
+          </div>
+        </footer>
+      </div>
+    </div>
+  </article>
+
+  <script src="shared/tooltip.js"></script>
+  <script type="module">
+    import { faker } from 'https://esm.sh/@faker-js/faker@10';
+
+    function makeDish(kind) {
+      const isDessert = kind === 'dessert';
+      const isStarter = kind === 'starter';
+      return {
+        name: faker.food.dish(),
+        description: faker.food.description(),
+        cuisine: faker.food.ethnicCategory(),
+        adjective: faker.food.adjective(),
+        ingredient: faker.food.ingredient(),
+        protein: isDessert ? faker.food.fruit() : isStarter ? faker.food.vegetable() : faker.food.meat(),
+        proteinMethod: isDessert
+          ? 'faker.food.fruit()'
+          : isStarter
+          ? 'faker.food.vegetable()'
+          : 'faker.food.meat()',
+        vegetable: faker.food.vegetable(),
+        spice: faker.food.spice(),
+        price: isDessert
+          ? faker.number.int({ min: 13, max: 19 })
+          : isStarter
+          ? faker.number.int({ min: 14, max: 24 })
+          : faker.number.int({ min: 28, max: 56 }),
+      };
+    }
+
+    function renderDishHtml(d) {
+      return `
+        <div class="menu-item">
+          <div class="menu-item__top">
+            <span class="menu-item__name" data-faker="faker.food.dish()">${d.name}</span>
+            <span class="menu-item__leaders" aria-hidden="true"></span>
+            <span class="menu-item__price" data-faker="faker.number.int()">$${d.price}</span>
+          </div>
+          <p class="menu-item__desc" data-faker="faker.food.description()">${d.description}</p>
+          <div class="menu-item__accents">
+            <span data-faker="faker.food.ethnicCategory()">${d.cuisine}</span> ·
+            <span data-faker="faker.food.adjective()">${d.adjective}</span>
+            <span data-faker="${d.proteinMethod}">${d.protein}</span>,
+            <span data-faker="faker.food.ingredient()">${d.ingredient}</span> &amp;
+            <span data-faker="faker.food.spice()">${d.spice}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function generateMenu(seed) {
+      faker.seed(seed);
+
+      document.getElementById('chef-name').textContent = faker.person.fullName();
+      document.getElementById('menu-city').textContent = faker.location.city();
+      document.getElementById('menu-date').textContent = new Date().toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      });
+
+      const special = makeDish('main');
+      const starters = Array.from({ length: 4 }, () => makeDish('starter'));
+      const mains = Array.from({ length: 4 }, () => makeDish('main'));
+      const desserts = Array.from({ length: 4 }, () => makeDish('dessert'));
+
+      document.getElementById('chef-special').innerHTML = `
+        <div class="special-box__label">
+          Le Plat du Jour · <span data-faker="faker.food.ethnicCategory()">${special.cuisine}</span>
+        </div>
+        <h2 class="special-box__title" data-faker="faker.food.dish()">${special.name}</h2>
+        <p class="special-box__desc" data-faker="faker.food.description()">${special.description}</p>
+        <div class="special-box__notes">
+          <span data-faker="faker.food.adjective()">${special.adjective}</span>
+          <span data-faker="faker.food.meat()">${special.protein}</span> ·
+          <span data-faker="faker.food.vegetable()">${special.vegetable}</span> ·
+          <span data-faker="faker.food.spice()">${special.spice}</span>
+        </div>
+        <div class="special-box__price" data-faker="faker.number.int({ min: 28, max: 56 })">$${special.price}</div>
+      `;
+
+      document.getElementById('courses-grid').innerHTML = `
+        <div class="course">
+          <div class="course__head">
+            <h2>Premières · Starters</h2>
+            <div class="course__rule">❦</div>
+          </div>
+          <div class="course-items">
+            ${starters.map(renderDishHtml).join('')}
+          </div>
+        </div>
+
+        <div class="course">
+          <div class="course__head">
+            <h2>Plats · Mains</h2>
+            <div class="course__rule">❦</div>
+          </div>
+          <div class="course-items">
+            ${mains.map(renderDishHtml).join('')}
+          </div>
+        </div>
+
+        <div class="course course--full">
+          <div class="course__head">
+            <h2>Desserts &amp; Fruits</h2>
+            <div class="course__rule">❦</div>
+          </div>
+          <div class="course-items course-items--two">
+            ${desserts.map(renderDishHtml).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('pantry-line').innerHTML = `
+        <strong>Market Pantry:</strong>
+        <span data-faker="faker.food.fruit()">${faker.food.fruit()}</span>,
+        <span data-faker="faker.food.vegetable()">${faker.food.vegetable()}</span>,
+        <span data-faker="faker.food.spice()">${faker.food.spice()}</span>,
+        <span data-faker="faker.food.ingredient()">${faker.food.ingredient()}</span> &amp;
+        <span data-faker="faker.food.meat()">${faker.food.meat()}</span>
+      `;
+    }
+
+    const initialSeed = 61904;
+    generateMenu(initialSeed);
+    window.FakerTooltips.init({
+      seed: initialSeed,
+      onRegenerate: generateMenu,
+    });
+  </script>
+</body>
+</html>

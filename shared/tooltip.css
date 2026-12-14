@@ -1,0 +1,273 @@
+/* Shared Faker Source-Method Tooltip & Inspector Bar */
+
+:root {
+  --ft-bg: rgba(15, 23, 42, 0.96);
+  --ft-border: rgba(148, 163, 184, 0.24);
+  --ft-text: #f8fafc;
+  --ft-muted: #94a3b8;
+  --ft-accent: #38bdf8;
+  --ft-module: #c084fc;
+  --ft-method: #4ade80;
+  --ft-args: #fbbf24;
+  --ft-shadow: 0 14px 36px -6px rgba(2, 6, 23, 0.45), 0 4px 12px -2px rgba(2, 6, 23, 0.3);
+  --ft-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ft-font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Subtle cue on faker-annotated elements */
+[data-faker] {
+  transition: outline-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  border-radius: 3px;
+}
+
+[data-faker]:hover {
+  outline: 1.5px dashed rgba(56, 189, 248, 0.75);
+  outline-offset: 2px;
+}
+
+/* Highlight / X-Ray mode */
+body.faker-highlight-mode [data-faker] {
+  outline: 1.5px dashed rgba(56, 189, 248, 0.65);
+  outline-offset: 2px;
+  background-color: rgba(56, 189, 248, 0.08);
+  cursor: help !important;
+}
+
+body.faker-highlight-mode [data-faker]:hover {
+  outline: 2px solid #38bdf8;
+  background-color: rgba(56, 189, 248, 0.18);
+}
+
+/* Floating Tooltip */
+.faker-tooltip {
+  position: fixed;
+  z-index: 99999;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px) scale(0.98);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+  max-width: min(360px, calc(100vw - 24px));
+  background: var(--ft-bg);
+  color: var(--ft-text);
+  border: 1px solid var(--ft-border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  box-shadow: var(--ft-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: var(--ft-font-sans);
+  line-height: 1.35;
+}
+
+.faker-tooltip.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.faker-tooltip__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.faker-tooltip__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ft-accent);
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.faker-tooltip__badge::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ft-accent);
+}
+
+.faker-tooltip__hint {
+  font-size: 10px;
+  color: var(--ft-muted);
+  white-space: nowrap;
+}
+
+.faker-tooltip__code {
+  display: block;
+  font-family: var(--ft-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ft-text);
+  word-break: break-word;
+  background: rgba(2, 6, 23, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.faker-tooltip__code .ft-root {
+  color: #7dd3fc;
+}
+
+.faker-tooltip__code .ft-mod {
+  color: var(--ft-module);
+}
+
+.faker-tooltip__code .ft-fn {
+  color: var(--ft-method);
+}
+
+.faker-tooltip__code .ft-args {
+  color: var(--ft-args);
+}
+
+.faker-tooltip__code .ft-prop {
+  color: #f472b6;
+}
+
+.faker-tooltip__note {
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--ft-muted);
+}
+
+/* Toast for copy confirmation */
+.faker-toast {
+  position: fixed;
+  bottom: 74px;
+  right: 20px;
+  z-index: 100000;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-family: var(--ft-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: var(--ft-shadow);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.faker-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.faker-toast code {
+  font-family: var(--ft-font-mono);
+  color: #4ade80;
+  font-size: 11.5px;
+}
+
+/* Shared Floating Inspector Bar */
+.faker-bar {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 99990;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+  box-shadow: var(--ft-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: var(--ft-font-sans);
+  font-size: 12px;
+  max-width: calc(100vw - 32px);
+}
+
+.faker-bar__link,
+.faker-bar__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.faker-bar__link:hover,
+.faker-bar__btn:hover {
+  background: rgba(148, 163, 184, 0.16);
+  color: #ffffff;
+}
+
+.faker-bar__btn.is-active {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #7dd3fc;
+}
+
+.faker-bar__btn--primary {
+  background: rgba(74, 222, 128, 0.16);
+  border-color: rgba(74, 222, 128, 0.35);
+  color: #86efac;
+}
+
+.faker-bar__btn--primary:hover {
+  background: rgba(74, 222, 128, 0.26);
+  color: #dcfce7;
+}
+
+.faker-bar__divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(148, 163, 184, 0.24);
+  flex-shrink: 0;
+}
+
+.faker-bar__seed {
+  font-family: var(--ft-font-mono);
+  font-size: 11px;
+  color: #94a3b8;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .faker-bar {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: 12px;
+    padding: 5px 6px;
+    gap: 4px;
+  }
+
+  .faker-bar__seed {
+    display: none;
+  }
+
+  .faker-bar__link,
+  .faker-bar__btn {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+}

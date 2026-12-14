@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EdgeTrace Inspector | faker.internet &amp; faker.system Example</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared/tooltip.css" />
+  <style>
+    :root {
+      --bg: #080b10;
+      --surface: #0e131b;
+      --surface-alt: #131a26;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #8b9bb4;
+      --cyan: #22d3ee;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --purple: #c084fc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 70% 40% at 80% -10%, rgba(34, 211, 238, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      padding: 20px 16px 104px;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green);
+    }
+
+    .brand__name {
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .mod-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* Cluster Metrics Strip */
+    .cluster-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .metric-card label {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .metric-card code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .f-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .f-btn.is-active {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .search-input {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      padding: 7px 12px;
+      width: min(280px, 100%);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--cyan);
+    }
+
+    /* Main Split */
+    .workbench {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .log-panel,
+    .inspector {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #0a0e15;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .log-row {
+      display: grid;
+      grid-template-columns: 62px 58px minmax(0, 1fr) 124px 64px;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      transition: background 0.12s ease;
+    }
+
+    .log-row:hover {
+      background: var(--surface-alt);
+    }
+
+    .log-row.is-selected {
+      background: rgba(34, 211, 238, 0.1);
+      border-left: 3px solid var(--cyan);
+      padding-left: 13px;
+    }
+
+    .log-row:last-child {
+      border-bottom: none;
+    }
+
+    .method {
+      font-weight: 700;
+      font-size: 11px;
+      padding: 3px 6px;
+      border-radius: 5px;
+      text-align: center;
+    }
+
+    .m-GET { background: rgba(34, 211, 238, 0.14); color: var(--cyan); }
+    .m-POST { background: rgba(74, 222, 128, 0.14); color: var(--green); }
+    .m-PUT, .m-PATCH { background: rgba(251, 191, 36, 0.14); color: var(--amber); }
+    .m-DELETE { background: rgba(248, 113, 113, 0.14); color: var(--red); }
+
+    .status {
+      font-weight: 700;
+      text-align: center;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 11.5px;
+    }
+
+    .s-2xx { color: var(--green); background: rgba(74, 222, 128, 0.1); }
+    .s-3xx { color: var(--cyan); background: rgba(34, 211, 238, 0.1); }
+    .s-4xx { color: var(--amber); background: rgba(251, 191, 36, 0.12); }
+    .s-5xx { color: var(--red); background: rgba(248, 113, 113, 0.14); }
+
+    .log-url {
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .log-ip {
+      color: var(--muted);
+      font-size: 11.5px;
+      text-align: right;
+      justify-self: end;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-ms {
+      color: var(--muted);
+      text-align: right;
+      font-size: 11.5px;
+    }
+
+    /* Inspector Pane */
+    .inspector__body {
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .kv {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .kv label {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kv code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #e2e8f0;
+      word-break: break-all;
+      line-height: 1.45;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 980px) {
+      .workbench {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .log-row {
+        grid-template-columns: 56px 50px 1fr 56px;
+      }
+      .log-ip {
+        display: none;
+      }
+      .kv-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="brand__name">EdgeTrace</span>
+        <span class="mod-pill">faker.internet + faker.system</span>
+      </div>
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted);">
+        Operator: <span id="operator-user" style="color: var(--text);" data-faker="faker.internet.username()">...</span>
+      </div>
+    </header>
+
+    <section class="cluster-strip" id="cluster-strip" aria-label="Cluster Metadata"></section>
+
+    <section class="controls" aria-label="Log Filters">
+      <div class="filter-group" id="method-filters"></div>
+      <input id="log-search" class="search-input" type="search" placeholder="Search URL, IP, MIME, status…" aria-label="Search logs" />
+    </section>
+
+    <div class="workbench">
+      <section class="log-panel" aria-label="HTTP Request Stream">
+        <div class="panel-head">
+          <span>Live Request Stream</span>
+          <span id="log-count">0 requests</span>
+        </div>
+        <div id="log-rows"></div>
+      </section>
+
+      <aside class="inspector" aria-label="Request Inspector">
+        <div class="panel-head">
+          <span>Payload &amp; System Inspector</span>
+          <span id="insp-id">#req-1</span>
+        </div>
+        <div class="inspector__body" id="inspector-body"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="shared/tooltip.js"></script>
+  <script type="module">
+    import { faker } from 'https://esm.sh/@faker-js/faker@10';
+
+    let logs = [];
+    let selectedId = null;
+    let activeMethod = 'ALL';
+    let searchQuery = '';
+
+    function statusClass(code) {
+      if (code < 300) return 's-2xx';
+      if (code < 400) return 's-3xx';
+      if (code < 500) return 's-4xx';
+      return 's-5xx';
+    }
+
+    function generateTelemetry(seed) {
+      faker.seed(seed);
+      activeMethod = 'ALL';
+      searchQuery = '';
+      document.getElementById('log-search').value = '';
+
+      document.getElementById('operator-user').textContent = `@${faker.internet.username()}`;
+
+      const domain = faker.internet.domainName();
+      const semver = faker.system.semver();
+      const cron = faker.system.cron();
+      const hostIp = faker.internet.ipv4();
+
+      document.getElementById('cluster-strip').innerHTML = `
+        <div class="metric-card">
+          <label>Gateway Domain</label>
+          <code data-faker="faker.internet.domainName()">${domain}</code>
+        </div>
+        <div class="metric-card">
+          <label>Runtime Release</label>
+          <code data-faker="faker.system.semver()">v${semver}</code>
+        </div>
+        <div class="metric-card">
+          <label>Health Cron</label>
+          <code data-faker="faker.system.cron()">${cron}</code>
+        </div>
+        <div class="metric-card">
+          <label>Ingress Node IPv4</label>
+          <code data-faker="faker.internet.ipv4()">${hostIp}</code>
+        </div>
+      `;
+
+      logs = Array.from({ length: 16 }, (_, idx) => {
+        const method = faker.internet.httpMethod();
+        const status = faker.internet.httpStatusCode();
+        const protocol = faker.internet.protocol();
+        const path = faker.system.filePath();
+        const url = `${protocol}://${domain}${path}`;
+        const ipv4 = faker.internet.ipv4();
+        const ipv6 = faker.internet.ipv6();
+        const port = faker.internet.port();
+        const mac = faker.internet.mac();
+        const userAgent = faker.internet.userAgent();
+        const mimeType = faker.system.mimeType();
+        const fileName = faker.system.commonFileName();
+        const jwt = faker.internet.jwt();
+        const latencyMs = faker.number.int({ min: 8, max: 640 });
+        const buildVer = faker.system.semver();
+
+        return {
+          id: `req-${idx + 1}`,
+          method,
+          status,
+          protocol,
+          path,
+          url,
+          ipv4,
+          ipv6,
+          port,
+          mac,
+          userAgent,
+          mimeType,
+          fileName,
+          jwt,
+          latencyMs,
+          buildVer,
+        };
+      });
+
+      selectedId = logs[0].id;
+      renderMethodFilters();
+      renderLogs();
+      renderInspector();
+    }
+
+    function renderMethodFilters() {
+      const methods = ['ALL', ...new Set(logs.map((l) => l.method))];
+      document.getElementById('method-filters').innerHTML = methods
+        .map(
+          (m) => `
+          <button
+            type="button"
+            class="f-btn ${m === activeMethod ? 'is-active' : ''}"
+            data-method="${m}"
+            ${m !== 'ALL' ? 'data-faker="faker.internet.httpMethod()"' : ''}
+          >${m}</button>
+        `
+        )
+        .join('');
+    }
+
+    function renderLogs() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = logs.filter((l) => {
+        const matchM = activeMethod === 'ALL' || l.method === activeMethod;
+        const matchQ =
+          !q ||
+          l.url.toLowerCase().includes(q) ||
+          l.ipv4.includes(q) ||
+          String(l.status).includes(q) ||
+          l.mimeType.toLowerCase().includes(q);
+        return matchM && matchQ;
+      });
+
+      document.getElementById('log-count').textContent = `${filtered.length} requests`;
+
+      const container = document.getElementById('log-rows');
+      if (!filtered.length) {
+        container.innerHTML = `<div style="padding: 32px; text-align: center; color: var(--muted); font-size: 13px;">No requests match your filter.</div>`;
+        return;
+      }
+
+      if (!filtered.some((l) => l.id === selectedId)) {
+        selectedId = filtered[0].id;
+        renderInspector();
+      }
+
+      container.innerHTML = filtered
+        .map(
+          (l) => `
+          <div class="log-row ${l.id === selectedId ? 'is-selected' : ''}" data-log-id="${l.id}">
+            <span class="method m-${l.method}" data-faker="faker.internet.httpMethod()">${l.method}</span>
+            <span class="status ${statusClass(l.status)}" data-faker="faker.internet.httpStatusCode()">${l.status}</span>
+            <span class="log-url" data-faker="faker.system.filePath()">${l.path}</span>
+            <span class="log-ip" data-faker="faker.internet.ipv4()">${l.ipv4}</span>
+            <span class="log-ms" data-faker="faker.number.int({ min: 8, max: 640 })">${l.latencyMs}ms</span>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function renderInspector() {
+      const l = logs.find((item) => item.id === selectedId);
+      const body = document.getElementById('inspector-body');
+      if (!l) {
+        body.innerHTML = '';
+        return;
+      }
+      document.getElementById('insp-id').textContent = `#${l.id}`;
+      body.innerHTML = `
+        <div class="kv">
+          <label>Request URL</label>
+          <code>
+            <span data-faker="faker.internet.protocol()">${l.protocol}</span>://<span data-faker="faker.internet.domainName()">${new URL(l.url).host}</span><span data-faker="faker.system.filePath()">${l.path}</span>
+          </code>
+        </div>
+        <div class="kv-grid">
+          <div class="kv">
+            <label>Client IPv4 : Port</label>
+            <code><span data-faker="faker.internet.ipv4()">${l.ipv4}</span>:<span data-faker="faker.internet.port()">${l.port}</span></code>
+          </div>
+          <div class="kv">
+            <label>MAC Address</label>
+            <code data-faker="faker.internet.mac()">${l.mac}</code>
+          </div>
+        </div>
+        <div class="kv">
+          <label>Client IPv6</label>
+          <code data-faker="faker.internet.ipv6()">${l.ipv6}</code>
+        </div>
+        <div class="kv-grid">
+          <div class="kv">
+            <label>Content-Type (MIME)</label>
+            <code data-faker="faker.system.mimeType()">${l.mimeType}</code>
+          </div>
+          <div class="kv">
+            <label>Artifact File</label>
+            <code data-faker="faker.system.commonFileName()">${l.fileName}</code>
+          </div>
+        </div>
+        <div class="kv">
+          <label>User-Agent</label>
+          <code data-faker="faker.internet.userAgent()">${l.userAgent}</code>
+        </div>
+        <div class="kv">
+          <label>Authorization Bearer (JWT)</label>
+          <code style="color: var(--purple);" data-faker="faker.internet.jwt()">${l.jwt.slice(0, 96)}…</code>
+        </div>
+      `;
+    }
+
+    document.addEventListener('click', (e) => {
+      const mBtn = e.target.closest('[data-method]');
+      if (mBtn) {
+        activeMethod = mBtn.getAttribute('data-method');
+        renderMethodFilters();
+        renderLogs();
+        return;
+      }
+
+      const row = e.target.closest('[data-log-id]');
+      if (row) {
+        selectedId = row.getAttribute('data-log-id');
+        renderLogs();
+        renderInspector();
+      }
+    });
+
+    document.getElementById('log-search').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderLogs();
+    });
+
+    const initialSeed = 90314;
+    generateTelemetry(initialSeed);
+    window.FakerTooltips.init({
+      seed: initialSeed,
+      onRegenerate: generateTelemetry,
+    });
+  </script>
+</body>
+</html>

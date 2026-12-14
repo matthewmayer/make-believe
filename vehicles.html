@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex Motors | faker.vehicle Example</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared/tooltip.css" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131822;
+      --surface-alt: #1a2130;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ef4444;
+      --cyan: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 75% 45% at 15% -10%, rgba(239, 68, 68, 0.14), transparent 60%),
+        radial-gradient(ellipse 65% 40% at 85% 0%, rgba(56, 189, 248, 0.1), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      padding: 22px 16px 108px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand__badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ef4444, #991b1b);
+      display: grid;
+      place-items: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .brand__name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .mod-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .topbar__right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      padding: 9px 14px;
+      width: min(280px, 100%);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .compare-open-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.12);
+      color: #bae6fd;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .compare-open-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Promo Bicycle Banner */
+    .bike-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: linear-gradient(90deg, rgba(26, 33, 48, 0.9), rgba(19, 24, 34, 0.9));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 20px;
+      margin-bottom: 22px;
+      font-size: 13.5px;
+    }
+
+    .bike-banner strong {
+      color: #38bdf8;
+    }
+
+    /* Filter Pills */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .fuel-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .fuel-pill.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Vehicle Grid */
+    .vehicle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .car-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .car-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .car-card__banner {
+      position: relative;
+      padding: 20px;
+      background: linear-gradient(135deg, #1b2232 0%, #0f141e 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .car-mfr {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .car-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    /* Realistic Registration Plate */
+    .plate {
+      display: inline-flex;
+      align-items: stretch;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .plate__strip {
+      background: #1d4ed8;
+      color: #fde047;
+      font-size: 8px;
+      padding: 0 4px;
+      display: grid;
+      place-items: center;
+    }
+
+    .plate__code {
+      padding: 4px 8px;
+    }
+
+    .car-card__body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .spec-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .spec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      display: inline-block;
+    }
+
+    .vin-box {
+      background: #0b0f17;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vin-box span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .vin-box code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: #e2e8f0;
+      letter-spacing: 0.04em;
+    }
+
+    .car-card__foot {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .car-price {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .car-miles {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .cmp-btn {
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cmp-btn.is-selected {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan);
+      color: #bae6fd;
+    }
+
+    /* Compare Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(5px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -48%) scale(0.96);
+      width: min(820px, calc(100vw - 28px));
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .modal.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 13px;
+    }
+
+    .cmp-table th,
+    .cmp-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .cmp-table th {
+      color: var(--muted);
+      font-weight: 600;
+      width: 130px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand__badge" aria-hidden="true">A</div>
+        <span class="brand__name">Apex Motors</span>
+        <span class="mod-tag">faker.vehicle</span>
+      </div>
+      <div class="topbar__right">
+        <input id="car-search" class="search-input" type="search" placeholder="Search make, model, plate, VIN…" aria-label="Search inventory" />
+        <button id="open-compare-btn" class="compare-open-btn" type="button" disabled>
+          Compare (<span id="cmp-count">0</span>/3)
+        </button>
+      </div>
+    </header>
+
+    <div class="bike-banner">
+      <span>🚲 Complimentary urban mobility bundle with every purchase: <strong id="bonus-bike" data-faker="faker.vehicle.bicycle()">Loading…</strong></span>
+      <span style="font-size: 12px; color: var(--muted);">Select up to 3 vehicles to compare specs side-by-side</span>
+    </div>
+
+    <div class="filters" id="fuel-filters" aria-label="Filter by fuel type"></div>
+
+    <section class="vehicle-grid" id="vehicle-grid" aria-live="polite"></section>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+  <div class="modal" id="compare-modal" role="dialog" aria-modal="true" aria-label="Vehicle Comparison"></div>
+
+  <script src="shared/tooltip.js"></script>
+  <script type="module">
+    import { faker } from 'https://esm.sh/@faker-js/faker@10';
+
+    let vehicles = [];
+    let compareIds = [];
+    let selectedFuel = 'All';
+    let searchQuery = '';
+
+    function generateShowroom(seed) {
+      faker.seed(seed);
+      compareIds = [];
+      selectedFuel = 'All';
+      searchQuery = '';
+      document.getElementById('car-search').value = '';
+
+      document.getElementById('bonus-bike').textContent = faker.vehicle.bicycle();
+
+      vehicles = Array.from({ length: 12 }, (_, idx) => {
+        const manufacturer = faker.vehicle.manufacturer();
+        const model = faker.vehicle.model();
+        return {
+          id: `veh-${idx}`,
+          fullTitle: `${manufacturer} ${model}`,
+          manufacturer,
+          model,
+          combinedSample: faker.vehicle.vehicle(),
+          type: faker.vehicle.type(),
+          fuel: faker.vehicle.fuel(),
+          color: faker.vehicle.color(),
+          vin: faker.vehicle.vin(),
+          vrm: faker.vehicle.vrm(),
+          year: faker.number.int({ min: 2021, max: 2026 }),
+          mileage: faker.number.int({ min: 120, max: 48500 }),
+          price: faker.number.int({ min: 22900, max: 118500 }),
+        };
+      });
+
+      renderFuelFilters();
+      renderGrid();
+      syncCompareBtn();
+    }
+
+    function renderFuelFilters() {
+      const fuels = ['All', ...new Set(vehicles.map((v) => v.fuel))];
+      document.getElementById('fuel-filters').innerHTML = fuels
+        .map(
+          (f) => `
+          <button
+            type="button"
+            class="fuel-pill ${f === selectedFuel ? 'is-active' : ''}"
+            data-fuel="${f}"
+            ${f !== 'All' ? 'data-faker="faker.vehicle.fuel()"' : ''}
+          >${f}</button>
+        `
+        )
+        .join('');
+    }
+
+    function syncCompareBtn() {
+      const btn = document.getElementById('open-compare-btn');
+      document.getElementById('cmp-count').textContent = compareIds.length;
+      btn.disabled = compareIds.length < 2;
+    }
+
+    function renderGrid() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = vehicles.filter((v) => {
+        const matchFuel = selectedFuel === 'All' || v.fuel === selectedFuel;
+        const matchQ =
+          !q ||
+          v.fullTitle.toLowerCase().includes(q) ||
+          v.type.toLowerCase().includes(q) ||
+          v.vrm.toLowerCase().includes(q) ||
+          v.vin.toLowerCase().includes(q) ||
+          v.color.toLowerCase().includes(q);
+        return matchFuel && matchQ;
+      });
+
+      const grid = document.getElementById('vehicle-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 44px; color: var(--muted);">No vehicles match your filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((v) => {
+          const isCmp = compareIds.includes(v.id);
+          return `
+            <article class="car-card">
+              <div class="car-card__banner">
+                <div>
+                  <div class="car-mfr" data-faker="faker.vehicle.manufacturer()">${v.manufacturer} · ${v.year}</div>
+                  <h2 class="car-title">
+                    <span data-faker="faker.vehicle.model()">${v.model}</span>
+                  </h2>
+                </div>
+                <div class="plate" data-faker="faker.vehicle.vrm()" data-faker-note="Vehicle Registration Mark (License Plate)">
+                  <span class="plate__strip">★</span>
+                  <span class="plate__code">${v.vrm}</span>
+                </div>
+              </div>
+
+              <div class="car-card__body">
+                <div class="spec-pills">
+                  <span class="spec-pill" data-faker="faker.vehicle.type()">${v.type}</span>
+                  <span class="spec-pill" data-faker="faker.vehicle.fuel()">⚡ ${v.fuel}</span>
+                  <span class="spec-pill" data-faker="faker.vehicle.color()">
+                    <span class="swatch" style="background: ${v.color};"></span>
+                    ${v.color}
+                  </span>
+                </div>
+
+                <div class="vin-box">
+                  <span>VIN</span>
+                  <code data-faker="faker.vehicle.vin()">${v.vin}</code>
+                </div>
+
+                <div class="car-card__foot">
+                  <div>
+                    <div class="car-price" data-faker="faker.number.int({ min: 22900, max: 118500 })">$${v.price.toLocaleString()}</div>
+                    <div class="car-miles" data-faker="faker.number.int({ min: 120, max: 48500 })">${v.mileage.toLocaleString()} mi</div>
+                  </div>
+                  <button type="button" class="cmp-btn ${isCmp ? 'is-selected' : ''}" data-cmp-id="${v.id}">
+                    ${isCmp ? '✓ Comparing' : '+ Compare'}
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function openCompareModal() {
+      const selected = compareIds.map((id) => vehicles.find((v) => v.id === id)).filter(Boolean);
+      const modal = document.getElementById('compare-modal');
+      modal.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.35rem;">Side-by-Side Spec Comparison</h2>
+          <button type="button" id="close-cmp" style="background: transparent; border: 1px solid var(--border); color: #fff; width: 32px; height: 32px; border-radius: 50%; cursor: pointer;">✕</button>
+        </div>
+        <table class="cmp-table">
+          <tr>
+            <th>Vehicle</th>
+            ${selected.map((v) => `<td><strong data-faker="faker.vehicle.vehicle()">${v.fullTitle}</strong></td>`).join('')}
+          </tr>
+          <tr>
+            <th>Body Type</th>
+            ${selected.map((v) => `<td data-faker="faker.vehicle.type()">${v.type}</td>`).join('')}
+          </tr>
+          <tr>
+            <th>Fuel</th>
+            ${selected.map((v) => `<td data-faker="faker.vehicle.fuel()">${v.fuel}</td>`).join('')}
+          </tr>
+          <tr>
+            <th>Paint</th>
+            ${selected.map((v) => `<td data-faker="faker.vehicle.color()"><span class="swatch" style="background:${v.color}; margin-right:6px;"></span>${v.color}</td>`).join('')}
+          </tr>
+          <tr>
+            <th>Plate (VRM)</th>
+            ${selected.map((v) => `<td><code style="font-family:'JetBrains Mono',monospace;" data-faker="faker.vehicle.vrm()">${v.vrm}</code></td>`).join('')}
+          </tr>
+          <tr>
+            <th>VIN</th>
+            ${selected.map((v) => `<td><code style="font-family:'JetBrains Mono',monospace; font-size:11.5px;" data-faker="faker.vehicle.vin()">${v.vin}</code></td>`).join('')}
+          </tr>
+          <tr>
+            <th>Price</th>
+            ${selected.map((v) => `<td><strong>$${v.price.toLocaleString()}</strong></td>`).join('')}
+          </tr>
+        </table>
+      `;
+      document.getElementById('overlay').classList.add('is-open');
+      modal.classList.add('is-open');
+    }
+
+    function closeCompareModal() {
+      document.getElementById('overlay').classList.remove('is-open');
+      document.getElementById('compare-modal').classList.remove('is-open');
+    }
+
+    document.addEventListener('click', (e) => {
+      const fBtn = e.target.closest('[data-fuel]');
+      if (fBtn) {
+        selectedFuel = fBtn.getAttribute('data-fuel');
+        renderFuelFilters();
+        renderGrid();
+        return;
+      }
+
+      const cmpBtn = e.target.closest('[data-cmp-id]');
+      if (cmpBtn) {
+        const id = cmpBtn.getAttribute('data-cmp-id');
+        if (compareIds.includes(id)) {
+          compareIds = compareIds.filter((i) => i !== id);
+        } else if (compareIds.length < 3) {
+          compareIds.push(id);
+        }
+        syncCompareBtn();
+        renderGrid();
+        return;
+      }
+
+      if (e.target.id === 'close-cmp') closeCompareModal();
+    });
+
+    document.getElementById('open-compare-btn').addEventListener('click', openCompareModal);
+    document.getElementById('overlay').addEventListener('click', closeCompareModal);
+    document.getElementById('car-search').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderGrid();
+    });
+
+    const initialSeed = 40771;
+    generateShowroom(initialSeed);
+    window.FakerTooltips.init({
+      seed: initialSeed,
+      onRegenerate: generateShowroom,
+    });
+  </script>
+</body>
+</html>

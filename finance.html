@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian Bank | faker.finance Example</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared/tooltip.css" />
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --red: #dc2626;
+      --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 70% 40% at 15% 0%, rgba(79, 70, 229, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      padding: 20px 16px 104px;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand__logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f172a, #312e81);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .brand__name {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand__tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .user-chip__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* Main Layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel__title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* 3D Flippable Virtual Card */
+    .card-scene {
+      perspective: 1100px;
+      cursor: pointer;
+    }
+
+    .credit-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.586;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .credit-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 18px;
+      padding: 22px;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 85% 18%, rgba(99, 102, 241, 0.45), transparent 55%),
+        radial-gradient(circle at 12% 88%, rgba(16, 185, 129, 0.25), transparent 55%),
+        linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      box-shadow: 0 20px 40px -14px rgba(15, 23, 42, 0.45);
+    }
+
+    .card-face--back {
+      transform: rotateY(180deg);
+      padding: 0;
+      justify-content: flex-start;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chip-sim {
+      width: 40px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #fde68a, #d97706);
+      opacity: 0.9;
+    }
+
+    .card-issuer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #c7d2fe;
+    }
+
+    .card-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(1rem, 2.2vw, 1.2rem);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+    }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .card-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      margin-bottom: 2px;
+    }
+
+    .card-val {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .magstripe {
+      height: 40px;
+      background: #020617;
+      margin-top: 24px;
+    }
+
+    .card-back-body {
+      padding: 18px 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .cvv-strip {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .flip-hint {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* Wire / Crypto Details */
+    .detail-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .detail-row {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .detail-row label {
+      display: block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .detail-row code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    /* Account Cards Row */
+    .accounts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .acct-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .acct-card:hover {
+      border-color: #cbd5e1;
+      transform: translateY(-2px);
+    }
+
+    .acct-card.is-active {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .acct-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .acct-card__name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .curr-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .acct-card__bal {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .acct-card__num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Transactions */
+    .tx-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tx-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tx-tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-transform: capitalize;
+    }
+
+    .tx-tab.is-active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #fff;
+    }
+
+    .tx-search {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-family: inherit;
+      font-size: 13px;
+      width: min(240px, 100%);
+      outline: none;
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tx-row {
+      display: grid;
+      grid-template-columns: 40px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 6px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .tx-row:last-child {
+      border-bottom: none;
+    }
+
+    .tx-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .tx-icon--in {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .tx-icon--out {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .tx-desc {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .tx-meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tx-type-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .tx-amt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .tx-amt--in {
+      color: var(--green);
+    }
+
+    .tx-amt--out {
+      color: var(--text);
+    }
+
+    @media (max-width: 920px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand__logo" aria-hidden="true">M</div>
+        <span class="brand__name">Meridian Bank</span>
+        <span class="brand__tag">faker.finance</span>
+      </div>
+      <div class="user-chip">
+        <span class="user-chip__dot"></span>
+        <span id="holder-name" data-faker="faker.person.fullName()">Loading…</span>
+      </div>
+    </header>
+
+    <div class="dashboard-grid">
+      <!-- Left column: Virtual Card + Wire/Crypto -->
+      <div class="stack">
+        <section class="panel">
+          <div class="panel__title">
+            <span>Virtual Card</span>
+            <span id="card-currency-label" data-faker="faker.finance.currency().name">...</span>
+          </div>
+          <div class="card-scene" id="card-scene" title="Click to flip card">
+            <div class="credit-card" id="credit-card">
+              <div class="card-face">
+                <div class="card-top">
+                  <div class="chip-sim" aria-hidden="true"></div>
+                  <div class="card-issuer" id="card-issuer" data-faker="faker.finance.creditCardIssuer()">...</div>
+                </div>
+                <div class="card-number" id="card-number" data-faker="faker.finance.creditCardNumber()">0000 0000 0000 0000</div>
+                <div class="card-bottom">
+                  <div>
+                    <div class="card-label">Cardholder</div>
+                    <div class="card-val" id="card-holder" data-faker="faker.person.fullName()">...</div>
+                  </div>
+                  <div style="text-align: right;">
+                    <div class="card-label">Expires</div>
+                    <div class="card-val" id="card-exp" data-faker="faker.date.future({ years: 4 })">00/00</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card-face card-face--back">
+                <div class="magstripe"></div>
+                <div class="card-back-body">
+                  <div class="cvv-strip">
+                    <div class="card-label">Security CVV</div>
+                    <div id="card-cvv" data-faker="faker.finance.creditCardCVV()" style="font-size: 1.1rem; font-weight: 700;">000</div>
+                  </div>
+                  <div class="cvv-strip">
+                    <div class="card-label">Card PIN</div>
+                    <div id="card-pin" data-faker="faker.finance.pin()" style="font-size: 1.1rem; font-weight: 700;">0000</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="flip-hint">Click the card to flip and reveal CVV &amp; PIN</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel__title"><span>Wire &amp; Crypto Routing</span></div>
+          <div class="detail-list" id="routing-details"></div>
+        </section>
+      </div>
+
+      <!-- Right column: Accounts + Transactions -->
+      <div class="stack">
+        <section class="accounts-grid" id="accounts-grid" aria-label="Accounts"></section>
+
+        <section class="panel">
+          <div class="panel__title">
+            <span>Recent Ledger</span>
+            <span id="tx-count">0 items</span>
+          </div>
+          <div class="tx-controls">
+            <div class="tx-tabs" id="tx-tabs"></div>
+            <input id="tx-search" class="tx-search" type="search" placeholder="Filter transactions…" aria-label="Filter transactions" />
+          </div>
+          <div class="tx-list" id="tx-list" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared/tooltip.js"></script>
+  <script type="module">
+    import { faker } from 'https://esm.sh/@faker-js/faker@10';
+
+    let accounts = [];
+    let transactions = [];
+    let activeAccountIdx = 0;
+    let activeTxType = 'all';
+    let searchQuery = '';
+
+    function generateFinance(seed) {
+      faker.seed(seed);
+      activeAccountIdx = 0;
+      activeTxType = 'all';
+      searchQuery = '';
+      document.getElementById('tx-search').value = '';
+      document.getElementById('credit-card').classList.remove('is-flipped');
+
+      const holder = faker.person.fullName();
+      const primaryCurrency = faker.finance.currency();
+      const expDate = faker.date.future({ years: 4 });
+      const expStr = `${String(expDate.getMonth() + 1).padStart(2, '0')}/${String(expDate.getFullYear()).slice(-2)}`;
+
+      document.getElementById('holder-name').textContent = holder;
+      document.getElementById('card-holder').textContent = holder;
+      document.getElementById('card-currency-label').textContent = `${primaryCurrency.name} (${primaryCurrency.code})`;
+      document.getElementById('card-issuer').textContent = faker.finance.creditCardIssuer();
+      document.getElementById('card-number').textContent = faker.finance.creditCardNumber();
+      document.getElementById('card-exp').textContent = expStr;
+      document.getElementById('card-cvv').textContent = faker.finance.creditCardCVV();
+      document.getElementById('card-pin').textContent = faker.finance.pin();
+
+      const routingEl = document.getElementById('routing-details');
+      routingEl.innerHTML = `
+        <div class="detail-row">
+          <label>IBAN</label>
+          <code data-faker="faker.finance.iban({ formatted: true })">${faker.finance.iban({ formatted: true })}</code>
+        </div>
+        <div class="detail-row">
+          <label>BIC / SWIFT</label>
+          <code data-faker="faker.finance.bic()">${faker.finance.bic()}</code>
+        </div>
+        <div class="detail-row">
+          <label>Routing Number</label>
+          <code data-faker="faker.finance.routingNumber()">${faker.finance.routingNumber()}</code>
+        </div>
+        <div class="detail-row">
+          <label>Bitcoin Vault</label>
+          <code data-faker="faker.finance.bitcoinAddress()">${faker.finance.bitcoinAddress()}</code>
+        </div>
+        <div class="detail-row">
+          <label>Ethereum Vault</label>
+          <code data-faker="faker.finance.ethereumAddress()">${faker.finance.ethereumAddress()}</code>
+        </div>
+      `;
+
+      accounts = Array.from({ length: 3 }, () => {
+        const curr = faker.finance.currency();
+        const bal = faker.finance.amount({ min: 1400, max: 84500, dec: 2, symbol: curr.symbol || '$' });
+        return {
+          name: faker.finance.accountName(),
+          number: faker.finance.accountNumber({ length: 10 }),
+          balance: bal,
+          currency: curr,
+        };
+      });
+
+      transactions = Array.from({ length: 14 }, (_, idx) => {
+        const type = faker.finance.transactionType();
+        const isCredit = type === 'deposit';
+        const amount = faker.finance.amount({ min: 12, max: 4200, dec: 2 });
+        const currencyCode = faker.finance.currencyCode();
+        const description = faker.finance.transactionDescription();
+        const date = faker.date.recent({ days: 21 }).toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+        });
+        return {
+          id: `tx-${idx}`,
+          type,
+          isCredit,
+          amount,
+          currencyCode,
+          description,
+          date,
+        };
+      });
+
+      renderAccounts();
+      renderTxTabs();
+      renderTransactions();
+    }
+
+    function renderAccounts() {
+      document.getElementById('accounts-grid').innerHTML = accounts
+        .map(
+          (a, idx) => `
+          <button type="button" class="acct-card ${idx === activeAccountIdx ? 'is-active' : ''}" data-acct-idx="${idx}">
+            <div class="acct-card__top">
+              <span class="acct-card__name" data-faker="faker.finance.accountName()">${a.name}</span>
+              <span class="curr-pill" data-faker="faker.finance.currency().code">${a.currency.code}</span>
+            </div>
+            <div class="acct-card__bal" data-faker="faker.finance.amount({ min: 1400, max: 84500, dec: 2 })">${a.balance}</div>
+            <div class="acct-card__num" data-faker="faker.finance.accountNumber({ length: 10 })">•••• ${a.number.slice(-4)} (${a.number})</div>
+          </button>
+        `
+        )
+        .join('');
+    }
+
+    function renderTxTabs() {
+      const types = ['all', ...new Set(transactions.map((t) => t.type))];
+      document.getElementById('tx-tabs').innerHTML = types
+        .map(
+          (t) => `
+          <button
+            type="button"
+            class="tx-tab ${t === activeTxType ? 'is-active' : ''}"
+            data-tx-type="${t}"
+            ${t !== 'all' ? 'data-faker="faker.finance.transactionType()"' : ''}
+          >${t}</button>
+        `
+        )
+        .join('');
+    }
+
+    function renderTransactions() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = transactions.filter((t) => {
+        const matchType = activeTxType === 'all' || t.type === activeTxType;
+        const matchQ =
+          !q ||
+          t.description.toLowerCase().includes(q) ||
+          t.type.toLowerCase().includes(q) ||
+          t.currencyCode.toLowerCase().includes(q);
+        return matchType && matchQ;
+      });
+
+      document.getElementById('tx-count').textContent = `${filtered.length} transactions`;
+
+      const listEl = document.getElementById('tx-list');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div style="padding: 28px; text-align: center; color: var(--muted); font-size: 13px;">No matching transactions.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map(
+          (t) => `
+          <div class="tx-row">
+            <div class="tx-icon ${t.isCredit ? 'tx-icon--in' : 'tx-icon--out'}" aria-hidden="true">
+              ${t.isCredit ? '↓' : '↑'}
+            </div>
+            <div>
+              <div class="tx-desc" data-faker="faker.finance.transactionDescription()">${t.description}</div>
+              <div class="tx-meta">
+                <span class="tx-type-badge" data-faker="faker.finance.transactionType()">${t.type}</span>
+                <span data-faker="faker.date.recent({ days: 21 })">${t.date}</span>
+              </div>
+            </div>
+            <div class="tx-amt ${t.isCredit ? 'tx-amt--in' : 'tx-amt--out'}">
+              ${t.isCredit ? '+' : '−'}<span data-faker="faker.finance.amount({ min: 12, max: 4200, dec: 2 })">${t.amount}</span>
+              <span style="font-size: 11px; color: var(--muted);" data-faker="faker.finance.currencyCode()">${t.currencyCode}</span>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    document.getElementById('card-scene').addEventListener('click', () => {
+      document.getElementById('credit-card').classList.toggle('is-flipped');
+    });
+
+    document.addEventListener('click', (e) => {
+      const acctBtn = e.target.closest('[data-acct-idx]');
+      if (acctBtn) {
+        activeAccountIdx = Number(acctBtn.getAttribute('data-acct-idx'));
+        renderAccounts();
+        return;
+      }
+
+      const tabBtn = e.target.closest('[data-tx-type]');
+      if (tabBtn) {
+        activeTxType = tabBtn.getAttribute('data-tx-type');
+        renderTxTabs();
+        renderTransactions();
+      }
+    });
+
+    document.getElementById('tx-search').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderTransactions();
+    });
+
+    const initialSeed = 51209;
+    generateFinance(initialSeed);
+    window.FakerTooltips.init({
+      seed: initialSeed,
+      onRegenerate: generateFinance,
+    });
+  </script>
+</body>
+</html>

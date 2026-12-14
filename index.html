@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Make, Believe | Client-Side Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="shared/tooltip.css" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(15, 23, 42, 0.72);
+      --surface-hover: rgba(30, 41, 59, 0.85);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(56, 189, 248, 0.18), transparent 60%),
+        radial-gradient(ellipse 70% 50% at 85% 0%, rgba(168, 85, 247, 0.15), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 48px 20px 100px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 56px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      margin-bottom: 20px;
+    }
+
+    .pill:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+    }
+
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #ffffff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .tip-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .tip-banner code {
+      font-family: 'JetBrains Mono', monospace;
+      color: #4ade80;
+      font-size: 0.82rem;
+      background: rgba(74, 222, 128, 0.1);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      text-decoration: none;
+      color: inherit;
+      overflow: hidden;
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--card-accent, #38bdf8);
+      opacity: 0.85;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      background: var(--surface-hover);
+      border-color: rgba(148, 163, 184, 0.32);
+      box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.55);
+    }
+
+    .card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .card__icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .card__module {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--card-accent, #38bdf8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .card h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.35rem;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.93rem;
+      margin-bottom: 18px;
+      flex: 1;
+    }
+
+    .methods {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .method-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #cbd5e1;
+      background: rgba(2, 6, 23, 0.5);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .card__cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--card-accent, #38bdf8);
+    }
+
+    .card:hover .card__cta span {
+      transform: translateX(4px);
+    }
+
+    .card__cta span {
+      transition: transform 0.2s ease;
+    }
+
+    footer {
+      margin-top: 56px;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.85rem;
+    }
+
+    footer a {
+      color: #94a3b8;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="hero">
+      <a class="pill" href="https://fakerjs.dev/" target="_blank" rel="noreferrer">✦ 100% Client-Side built with
+        @faker-js/faker ↗</a>
+      <h1>Make, Believe</h1>
+      <p>
+        Nine responsive, standalone web apps that don't exist, generated live in your browser with
+        <strong>@faker-js/faker</strong>. Every page is just a simple self-contained HTML file. Hover any element to
+        inspect the exact
+        method behind it.
+      </p>
+      <div class="tip-banner">
+        <span>Try hovering this live sample:</span>
+        <strong id="live-demo" data-faker="faker.commerce.productName()"
+          data-faker-note="Try Highlight Sources in the bottom-right bar!">Loading…</strong>
+      </div>
+    </header>
+
+    <main class="grid">
+      <a class="card" href="ecommerce.html" style="--card-accent: #f59e0b;">
+        <div class="card__top">
+          <div class="card__icon">🛍️</div>
+          <span class="card__module">faker.commerce</span>
+        </div>
+        <h2>Atelier Market</h2>
+        <p>
+          Editorial e-commerce storefront with department filtering, sorting, product quick-view modals, and a live
+          shopping cart drawer.
+        </p>
+        <div class="methods">
+          <span class="method-chip">productName()</span>
+          <span class="method-chip">department()</span>
+          <span class="method-chip">price()</span>
+          <span class="method-chip">productMaterial()</span>
+          <span class="method-chip">productDescription()</span>
+          <span class="method-chip">isbn()</span>
+        </div>
+        <div class="card__cta">Open E-Commerce Demo <span>→</span></div>
+      </a>
+
+      <a class="card" href="airport.html" style="--card-accent: #38bdf8;">
+        <div class="card__top">
+          <div class="card__icon">✈️</div>
+          <span class="card__module">faker.airline</span>
+        </div>
+        <h2>Terminal Departures</h2>
+        <p>
+          Live airport FIDS departure board with airline &amp; status filters, aircraft specs, and clickable boarding
+          passes with seat &amp; record locator.
+        </p>
+        <div class="methods">
+          <span class="method-chip">airport()</span>
+          <span class="method-chip">airline()</span>
+          <span class="method-chip">flightNumber()</span>
+          <span class="method-chip">airplane()</span>
+          <span class="method-chip">seat()</span>
+          <span class="method-chip">recordLocator()</span>
+        </div>
+        <div class="card__cta">Open Departure Board <span>→</span></div>
+      </a>
+
+      <a class="card" href="music.html" style="--card-accent: #f472b6;">
+        <div class="card__top">
+          <div class="card__icon">🎧</div>
+          <span class="card__module">faker.music</span>
+        </div>
+        <h2>Pulse Stream</h2>
+        <p>
+          Atmospheric music streaming app featuring procedural album sleeves, genre filters, interactive playlists, and
+          a working playback bar.
+        </p>
+        <div class="methods">
+          <span class="method-chip">songName()</span>
+          <span class="method-chip">artist()</span>
+          <span class="method-chip">album()</span>
+          <span class="method-chip">genre()</span>
+        </div>
+        <div class="card__cta">Open Music Site <span>→</span></div>
+      </a>
+
+      <a class="card" href="finance.html" style="--card-accent: #818cf8;">
+        <div class="card__top">
+          <div class="card__icon">💳</div>
+          <span class="card__module">faker.finance</span>
+        </div>
+        <h2>Meridian Bank</h2>
+        <p>
+          Neobank dashboard with a 3D flip-able virtual card, multi-currency accounts, wire &amp; crypto vaults, and a
+          filterable transaction ledger.
+        </p>
+        <div class="methods">
+          <span class="method-chip">creditCardNumber()</span>
+          <span class="method-chip">accountName()</span>
+          <span class="method-chip">amount()</span>
+          <span class="method-chip">iban()</span>
+          <span class="method-chip">transactionType()</span>
+          <span class="method-chip">bitcoinAddress()</span>
+        </div>
+        <div class="card__cta">Open Neobank Demo <span>→</span></div>
+      </a>
+
+      <a class="card" href="food.html" style="--card-accent: #fb7185;">
+        <div class="card__top">
+          <div class="card__icon">🍽️</div>
+          <span class="card__module">faker.food</span>
+        </div>
+        <h2>Maison Solaire</h2>
+        <p>
+          Classic printed fine-dining evening menu set on textured linen paper with courses, dotted price leaders,
+          tasting notes, and pantry colophon.
+        </p>
+        <div class="methods">
+          <span class="method-chip">dish()</span>
+          <span class="method-chip">description()</span>
+          <span class="method-chip">ethnicCategory()</span>
+          <span class="method-chip">ingredient()</span>
+          <span class="method-chip">spice()</span>
+          <span class="method-chip">adjective()</span>
+        </div>
+        <div class="card__cta">Open Bistro Menu <span>→</span></div>
+      </a>
+
+      <a class="card" href="devtools.html" style="--card-accent: #22d3ee;">
+        <div class="card__top">
+          <div class="card__icon">📡</div>
+          <span class="card__module">faker.internet + system</span>
+        </div>
+        <h2>EdgeTrace Inspector</h2>
+        <p>
+          Live API telemetry and request inspector with HTTP method &amp; status badges, IPv4/IPv6/MAC metadata, MIME
+          types, cron, and JWTs.
+        </p>
+        <div class="methods">
+          <span class="method-chip">httpMethod()</span>
+          <span class="method-chip">httpStatusCode()</span>
+          <span class="method-chip">ipv4()</span>
+          <span class="method-chip">jwt()</span>
+          <span class="method-chip">semver()</span>
+          <span class="method-chip">mimeType()</span>
+        </div>
+        <div class="card__cta">Open API Inspector <span>→</span></div>
+      </a>
+
+      <a class="card" href="books.html" style="--card-accent: #4ade80;">
+        <div class="card__top">
+          <div class="card__icon">📚</div>
+          <span class="card__module">faker.book</span>
+        </div>
+        <h2>Folio Books</h2>
+        <p>
+          Indie bookstore and reading tracker featuring photo book covers, genre filters, edition modals, and a saved
+          Reading List.
+        </p>
+        <div class="methods">
+          <span class="method-chip">title()</span>
+          <span class="method-chip">author()</span>
+          <span class="method-chip">genre()</span>
+          <span class="method-chip">publisher()</span>
+          <span class="method-chip">urlPicsumPhotos()</span>
+          <span class="method-chip">format()</span>
+        </div>
+        <div class="card__cta">Open Bookstore Demo <span>→</span></div>
+      </a>
+
+      <a class="card" href="vehicles.html" style="--card-accent: #ef4444;">
+        <div class="card__top">
+          <div class="card__icon">🚗</div>
+          <span class="card__module">faker.vehicle</span>
+        </div>
+        <h2>Apex Motors</h2>
+        <p>
+          Automotive showroom with fuel filters, realistic license plate badges, paint swatches, VIN readouts, and a
+          side-by-side comparison modal.
+        </p>
+        <div class="methods">
+          <span class="method-chip">manufacturer()</span>
+          <span class="method-chip">model()</span>
+          <span class="method-chip">fuel()</span>
+          <span class="method-chip">vrm()</span>
+          <span class="method-chip">vin()</span>
+          <span class="method-chip">bicycle()</span>
+        </div>
+        <div class="card__cta">Open Car Showroom <span>→</span></div>
+      </a>
+
+      <a class="card" href="profile.html" style="--card-accent: #a78bfa;">
+        <div class="card__top">
+          <div class="card__icon">🪪</div>
+          <span class="card__module">person + location + internet + phone</span>
+        </div>
+        <h2>Persona Profile</h2>
+        <p>
+          Modern Bento-grid personal profile showcasing identity, job details, phone &amp; IMEI, digital footprint, and
+          an SVG home-base map.
+        </p>
+        <div class="methods">
+          <span class="method-chip">fullName()</span>
+          <span class="method-chip">bio()</span>
+          <span class="method-chip">phone.number()</span>
+          <span class="method-chip">imei()</span>
+          <span class="method-chip">streetAddress()</span>
+          <span class="method-chip">username()</span>
+        </div>
+        <div class="card__cta">Open Personal Profile <span>→</span></div>
+      </a>
+    </main>
+
+    <footer>
+      Built with <a href="https://fakerjs.dev/" target="_blank" rel="noreferrer">@faker-js/faker</a> by <a
+        href="https://mattmayer.com">Matt
+        Mayer</a>.
+    </footer>
+  </div>
+
+  <script src="shared/tooltip.js"></script>
+  <script type="module">
+    import { faker } from 'https://esm.sh/@faker-js/faker@10';
+
+    function renderSample(seed) {
+      faker.seed(seed);
+      const demo = document.getElementById('live-demo');
+      demo.textContent = faker.commerce.productName();
+    }
+
+    const initialSeed = 42026;
+    renderSample(initialSeed);
+    window.FakerTooltips.init({
+      showHome: false,
+      seed: initialSeed,
+      onRegenerate: renderSample,
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Persona | Personal Profile (faker.person / location / internet / phone)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared/tooltip.css" />
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #6366f1;
+      --shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(99, 102, 241, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      padding: 24px 16px 108px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    /* Top Tag Row */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand__name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .mod-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mod-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #475569;
+    }
+
+    /* Profile Hero Card */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .hero-banner {
+      height: 148px;
+      position: relative;
+      background: linear-gradient(120deg, var(--accent) 0%, #0f172a 100%);
+    }
+
+    .banner-color-chip {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .hero-body {
+      padding: 0 28px 26px;
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: -52px;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      border-radius: 26px;
+      border: 4px solid var(--surface);
+      background: linear-gradient(135deg, #334155, #0f172a);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      font-weight: 800;
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.35);
+      overflow: hidden;
+    }
+
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .emoji-badge {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn--primary {
+      background: var(--text);
+      border-color: var(--text);
+      color: #fff;
+    }
+
+    .btn--primary:hover {
+      background: #1e293b;
+    }
+
+    .hero-name-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .hero-name {
+      font-size: clamp(1.55rem, 3.2vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-handle {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .hero-role {
+      font-size: 0.98rem;
+      color: #334155;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    .hero-bio {
+      display: inline-block;
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: #1e293b;
+      background: var(--surface-soft);
+      border-left: 3px solid var(--accent);
+      padding: 8px 14px;
+      border-radius: 0 10px 10px 0;
+      max-width: 68ch;
+      margin: 4px 0 16px;
+    }
+
+    .hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: #334155;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    /* Bento Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-12 { grid-column: span 12; }
+
+    .card__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .card__title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .card__mod {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(99, 102, 241, 0.1);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .kv {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .kv--full {
+      grid-column: 1 / -1;
+    }
+
+    .kv label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .kv__val {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .kv__val--mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* Location Map */
+    .map-card {
+      background: #0f172a;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      position: relative;
+      border: 1px solid #1e293b;
+    }
+
+    .map-card svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .map-coords {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+    }
+
+    .map-coords span {
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    /* Connections Row */
+    .connections {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .conn-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .conn-btn:hover {
+      background: var(--surface);
+      border-color: #cbd5e1;
+      transform: translateY(-2px);
+    }
+
+    .conn-btn.is-active {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
+
+    .conn-av {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .conn-av img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .conn-meta {
+      min-width: 0;
+    }
+
+    .conn-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .conn-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 860px) {
+      .span-6, .span-7, .span-5 {
+        grid-column: span 12;
+      }
+      .hero-body {
+        padding: 0 20px 22px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .kv-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand__name">Persona</span>
+        <div class="mod-pills">
+          <span class="mod-pill">faker.person</span>
+          <span class="mod-pill">faker.location</span>
+          <span class="mod-pill">faker.internet</span>
+          <span class="mod-pill">faker.phone</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero-card" id="hero-card"></section>
+
+    <main class="bento-grid" id="bento-grid"></main>
+
+    <section class="card">
+      <div class="card__head">
+        <span class="card__title">Switch Persona / Connections</span>
+        <span class="card__mod">Click any profile</span>
+      </div>
+      <div class="connections" id="connections"></div>
+    </section>
+  </div>
+
+  <script src="shared/tooltip.js"></script>
+  <script type="module">
+    import { faker } from 'https://esm.sh/@faker-js/faker@10';
+
+    let profiles = [];
+    let activeIdx = 0;
+
+    function getInitials(first, last) {
+      return `${first[0] || ''}${last[0] || ''}`.toUpperCase();
+    }
+
+    function buildProfile(idx) {
+      const sex = faker.person.sexType();
+      const firstName = faker.person.firstName(sex);
+      const lastName = faker.person.lastName(sex);
+      const prefix = faker.person.prefix(sex);
+      const fullName = `${firstName} ${lastName}`;
+      const portrait = faker.image.personPortrait({ sex, size: 256 });
+      const gender = faker.person.gender();
+      const bio = faker.person.bio();
+      const jobTitle = faker.person.jobTitle();
+      const jobDescriptor = faker.person.jobDescriptor();
+      const jobArea = faker.person.jobArea();
+      const jobType = faker.person.jobType();
+      const zodiacSign = faker.person.zodiacSign();
+      const company = faker.company.name();
+
+      const username = faker.internet.username({ firstName, lastName });
+      const displayName = faker.internet.displayName({ firstName, lastName });
+      const email = faker.internet.email({ firstName, lastName });
+      const url = faker.internet.url();
+      const domainName = faker.internet.domainName();
+      const emoji = faker.internet.emoji();
+      const color = faker.color.rgb();
+      const ipv4 = faker.internet.ipv4();
+      const mac = faker.internet.mac();
+      const userAgent = faker.internet.userAgent();
+
+      const phoneIntl = faker.phone.number({ style: 'international' });
+      const phoneHuman = faker.phone.number({ style: 'human' });
+      const imei = faker.phone.imei();
+
+      const streetAddress = faker.location.streetAddress();
+      const secondaryAddress = faker.location.secondaryAddress();
+      const city = faker.location.city();
+      const state = faker.location.state();
+      const stateAbbr = faker.location.state({ abbreviated: true });
+      const zipCode = faker.location.zipCode();
+      const country = faker.location.country();
+      const countryCode = faker.location.countryCode('alpha-2');
+      const continent = faker.location.continent();
+      const timeZone = faker.location.timeZone();
+      const latitude = faker.location.latitude();
+      const longitude = faker.location.longitude();
+
+      return {
+        id: `p-${idx}`,
+        firstName,
+        lastName,
+        prefix,
+        fullName,
+        portrait,
+        initials: getInitials(firstName, lastName),
+        sex,
+        gender,
+        bio,
+        jobTitle,
+        jobDescriptor,
+        jobArea,
+        jobType,
+        zodiacSign,
+        company,
+        username,
+        displayName,
+        email,
+        url,
+        domainName,
+        emoji,
+        color,
+        ipv4,
+        mac,
+        userAgent,
+        phoneIntl,
+        phoneHuman,
+        imei,
+        streetAddress,
+        secondaryAddress,
+        city,
+        state,
+        stateAbbr,
+        zipCode,
+        country,
+        countryCode,
+        continent,
+        timeZone,
+        latitude,
+        longitude,
+      };
+    }
+
+    function renderMapSvg(lat, lon, accent) {
+      const x = ((lon + 180) / 360) * 360;
+      const y = ((90 - lat) / 180) * 160;
+      const latLines = [-60, -30, 0, 30, 60]
+        .map((deg) => {
+          const ly = ((90 - deg) / 180) * 160;
+          return `<line x1="0" y1="${ly}" x2="360" y2="${ly}" stroke="rgba(148,163,184,0.14)" stroke-width="1" />`;
+        })
+        .join('');
+      const lonLines = [-120, -60, 0, 60, 120]
+        .map((deg) => {
+          const lx = ((deg + 180) / 360) * 360;
+          return `<line x1="${lx}" y1="0" x2="${lx}" y2="160" stroke="rgba(148,163,184,0.14)" stroke-width="1" />`;
+        })
+        .join('');
+
+      return `
+        <svg viewBox="0 0 360 160" aria-label="Location map">
+          <rect width="360" height="160" fill="#0f172a" />
+          ${latLines}
+          ${lonLines}
+          <line x1="${x}" y1="0" x2="${x}" y2="160" stroke="${accent}" stroke-opacity="0.45" stroke-dasharray="3 3" />
+          <line x1="0" y1="${y}" x2="360" y2="${y}" stroke="${accent}" stroke-opacity="0.45" stroke-dasharray="3 3" />
+          <circle cx="${x}" cy="${y}" r="14" fill="${accent}" fill-opacity="0.25" />
+          <circle cx="${x}" cy="${y}" r="5" fill="${accent}" stroke="#ffffff" stroke-width="1.5" />
+        </svg>
+      `;
+    }
+
+    function generateProfiles(seed) {
+      faker.seed(seed);
+      activeIdx = 0;
+      profiles = Array.from({ length: 4 }, (_, idx) => buildProfile(idx));
+      renderActive();
+      renderConnections();
+    }
+
+    function renderActive() {
+      const p = profiles[activeIdx];
+      document.documentElement.style.setProperty('--accent', p.color);
+
+      document.getElementById('hero-card').innerHTML = `
+        <div class="hero-banner" style="background: linear-gradient(125deg, ${p.color} 0%, #0f172a 92%);">
+          <div class="banner-color-chip" data-faker="faker.color.rgb()">
+            <span class="swatch-dot" style="background: ${p.color};"></span>
+            ${p.color}
+          </div>
+        </div>
+        <div class="hero-body">
+          <div class="hero-top-row">
+            <div style="position: relative;">
+              <div class="avatar-wrap" style="background: linear-gradient(135deg, ${p.color}, #1e293b);" data-faker="faker.image.personPortrait({ sex: '${p.sex}', size: 256 })">
+                <img src="${p.portrait}" alt="${p.fullName}" />
+              </div>
+              <div class="emoji-badge" data-faker="faker.internet.emoji()">${p.emoji}</div>
+            </div>
+            <div class="hero-actions">
+              <button class="btn" id="copy-vcard-btn" type="button">Copy Contact</button>
+              <a class="btn btn--primary" href="${p.url}" target="_blank" rel="noreferrer" style="text-decoration:none;" data-faker="faker.internet.url()">Visit Website ↗</a>
+            </div>
+          </div>
+
+          <div class="hero-name-row">
+            <h1 class="hero-name">
+              <span data-faker="faker.person.prefix()">${p.prefix}</span>
+              <span data-faker="faker.person.fullName()">${p.fullName}</span>
+            </h1>
+            <span class="hero-handle" data-faker="faker.internet.username()">@${p.username}</span>
+          </div>
+
+          <div class="hero-role">
+            <span data-faker="faker.person.jobTitle()">${p.jobTitle}</span> at
+            <strong data-faker="faker.company.name()">${p.company}</strong>
+          </div>
+          <p class="hero-bio" data-faker="faker.person.bio()">${p.bio}</p>
+
+          <div class="hero-chips">
+            <span class="chip">📍 <span data-faker="faker.location.city()">${p.city}</span>, <span data-faker="faker.location.country()">${p.country}</span></span>
+            <span class="chip">🕒 <span data-faker="faker.location.timeZone()">${p.timeZone}</span></span>
+            <span class="chip">✨ <span data-faker="faker.person.zodiacSign()">${p.zodiacSign}</span></span>
+            <span class="chip">✉ <span data-faker="faker.internet.email()">${p.email}</span></span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('bento-grid').innerHTML = `
+        <section class="card span-6">
+          <div class="card__head">
+            <span class="card__title">Identity &amp; Role</span>
+            <span class="card__mod">faker.person</span>
+          </div>
+          <div class="kv-grid">
+            <div class="kv">
+              <label>First Name</label>
+              <div class="kv__val" data-faker="faker.person.firstName()">${p.firstName}</div>
+            </div>
+            <div class="kv">
+              <label>Last Name</label>
+              <div class="kv__val" data-faker="faker.person.lastName()">${p.lastName}</div>
+            </div>
+            <div class="kv">
+              <label>Job Area</label>
+              <div class="kv__val" data-faker="faker.person.jobArea()">${p.jobArea}</div>
+            </div>
+            <div class="kv">
+              <label>Job Descriptor</label>
+              <div class="kv__val" data-faker="faker.person.jobDescriptor()">${p.jobDescriptor}</div>
+            </div>
+            <div class="kv">
+              <label>Job Type</label>
+              <div class="kv__val" data-faker="faker.person.jobType()">${p.jobType}</div>
+            </div>
+            <div class="kv">
+              <label>Zodiac Sign</label>
+              <div class="kv__val" data-faker="faker.person.zodiacSign()">${p.zodiacSign}</div>
+            </div>
+            <div class="kv">
+              <label>Gender</label>
+              <div class="kv__val" data-faker="faker.person.gender()">${p.gender}</div>
+            </div>
+            <div class="kv">
+              <label>Sex</label>
+              <div class="kv__val" style="text-transform: capitalize;" data-faker="faker.person.sex()">${p.sex}</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card span-6">
+          <div class="card__head">
+            <span class="card__title">Contact &amp; Devices</span>
+            <span class="card__mod">faker.phone + internet</span>
+          </div>
+          <div class="kv-grid">
+            <div class="kv">
+              <label>Mobile (International)</label>
+              <div class="kv__val kv__val--mono" data-faker="faker.phone.number({ style: 'international' })">${p.phoneIntl}</div>
+            </div>
+            <div class="kv">
+              <label>Direct (Human)</label>
+              <div class="kv__val kv__val--mono" data-faker="faker.phone.number({ style: 'human' })">${p.phoneHuman}</div>
+            </div>
+            <div class="kv kv--full">
+              <label>Device IMEI</label>
+              <div class="kv__val kv__val--mono" data-faker="faker.phone.imei()">${p.imei}</div>
+            </div>
+            <div class="kv kv--full">
+              <label>Email Address</label>
+              <div class="kv__val kv__val--mono" data-faker="faker.internet.email()">${p.email}</div>
+            </div>
+            <div class="kv">
+              <label>Display Name</label>
+              <div class="kv__val" data-faker="faker.internet.displayName()">${p.displayName}</div>
+            </div>
+            <div class="kv">
+              <label>Personal Domain</label>
+              <div class="kv__val kv__val--mono" data-faker="faker.internet.domainName()">${p.domainName}</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card span-7">
+          <div class="card__head">
+            <span class="card__title">Home Base &amp; Coordinates</span>
+            <span class="card__mod">faker.location</span>
+          </div>
+          <div class="map-card">
+            ${renderMapSvg(p.latitude, p.longitude, p.color)}
+            <div class="map-coords">
+              <span data-faker="faker.location.latitude()">LAT ${p.latitude.toFixed(4)}°</span>
+              <span data-faker="faker.location.longitude()">LON ${p.longitude.toFixed(4)}°</span>
+            </div>
+          </div>
+          <div class="kv-grid">
+            <div class="kv kv--full">
+              <label>Street Address</label>
+              <div class="kv__val">
+                <span data-faker="faker.location.streetAddress()">${p.streetAddress}</span>,
+                <span data-faker="faker.location.secondaryAddress()">${p.secondaryAddress}</span>
+              </div>
+            </div>
+            <div class="kv">
+              <label>City / State / Zip</label>
+              <div class="kv__val">
+                <span data-faker="faker.location.city()">${p.city}</span>,
+                <span data-faker="faker.location.state({ abbreviated: true })">${p.stateAbbr}</span>
+                <span data-faker="faker.location.zipCode()">${p.zipCode}</span>
+              </div>
+            </div>
+            <div class="kv">
+              <label>Country &amp; Continent</label>
+              <div class="kv__val">
+                <span data-faker="faker.location.country()">${p.country}</span>
+                (<span data-faker="faker.location.countryCode('alpha-2')">${p.countryCode}</span>) ·
+                <span data-faker="faker.location.continent()">${p.continent}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card span-5">
+          <div class="card__head">
+            <span class="card__title">Digital Footprint</span>
+            <span class="card__mod">faker.internet</span>
+          </div>
+          <div class="kv-grid">
+            <div class="kv kv--full">
+              <label>Website URL</label>
+              <div class="kv__val kv__val--mono" data-faker="faker.internet.url()">${p.url}</div>
+            </div>
+            <div class="kv">
+              <label>Last IPv4</label>
+              <div class="kv__val kv__val--mono" data-faker="faker.internet.ipv4()">${p.ipv4}</div>
+            </div>
+            <div class="kv">
+              <label>MAC Address</label>
+              <div class="kv__val kv__val--mono" data-faker="faker.internet.mac()">${p.mac}</div>
+            </div>
+            <div class="kv kv--full">
+              <label>Browser User-Agent</label>
+              <div class="kv__val kv__val--mono" style="font-size: 11px; line-height: 1.5;" data-faker="faker.internet.userAgent()">${p.userAgent}</div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderConnections() {
+      document.getElementById('connections').innerHTML = profiles
+        .map(
+          (p, idx) => `
+          <button type="button" class="conn-btn ${idx === activeIdx ? 'is-active' : ''}" data-profile-idx="${idx}">
+            <div class="conn-av" style="background: linear-gradient(135deg, ${p.color}, #1e293b);" data-faker="faker.image.personPortrait({ sex: '${p.sex}', size: 256 })">
+              <img src="${p.portrait}" alt="${p.fullName}" loading="lazy" />
+            </div>
+            <div class="conn-meta">
+              <div class="conn-name" data-faker="faker.person.fullName()">${p.fullName}</div>
+              <div class="conn-sub" data-faker="faker.location.city()">${p.city}, ${p.countryCode}</div>
+            </div>
+          </button>
+        `
+        )
+        .join('');
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-profile-idx]');
+      if (btn) {
+        activeIdx = Number(btn.getAttribute('data-profile-idx'));
+        renderActive();
+        renderConnections();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (e.target.id === 'copy-vcard-btn') {
+        const p = profiles[activeIdx];
+        const text = `${p.fullName} (${p.jobTitle})\n${p.email}\n${p.phoneIntl}\n${p.streetAddress}, ${p.city}, ${p.country}`;
+        navigator.clipboard?.writeText(text);
+        e.target.textContent = '✓ Copied';
+        setTimeout(() => {
+          e.target.textContent = 'Copy Contact';
+        }, 1500);
+      }
+    });
+
+    const initialSeed = 19402;
+    generateProfiles(initialSeed);
+    window.FakerTooltips.init({
+      seed: initialSeed,
+      onRegenerate: generateProfiles,
+    });
+  </script>
+</body>
+</html>
